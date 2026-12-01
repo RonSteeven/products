@@ -11,6 +11,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { buildTypeOrmOptions } from './database/typeorm.config.js';
+import { UsersModule } from './users/users.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -25,6 +26,7 @@ AppModule = __decorate([
                 }),
             }),
             CatalogModule,
+            UsersModule,
         ],
         controllers: [AppController],
         providers: [AppService],

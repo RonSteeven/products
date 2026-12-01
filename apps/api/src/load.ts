@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppModule } from './app.module.js';
 import { CatalogImportService } from './catalog/import/catalog-import.service.js';
+import { UsersSeedService } from './users/users-seed.service.js';
 
 /**
  * Carga inicial del catálogo desde el CSV.
@@ -33,6 +34,13 @@ async function main() {
       },
       Productos: { nuevas: summary.inserted.products, total: summary.totals.products },
     });
+    const users = await app.get(UsersSeedService).seed();
+    console.log(
+      `\nUsuarios: ${users.total} en total` +
+        (users.inserted.length ? ` · creados: ${users.inserted.join(', ')}` : '') +
+        (users.existing.length ? ` · ya existían: ${users.existing.join(', ')}` : ''),
+    );
+
     if (summary.invalidRows.length > 0) {
       console.log('\nFilas marcadas como incorrectas (tabla product_import):');
       for (const row of summary.invalidRows) {
