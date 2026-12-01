@@ -4,6 +4,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Errores por campo devueltos por la API (400 / 409). */
+    readonly fieldErrors: Record<string, string> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -16,7 +18,7 @@ interface RequestOptions {
   method?: Method;
   token?: string | null;
   query?: Record<string, string>;
-  body?: Record<string, unknown>;
+  body?: object;
 }
 
 /**
@@ -48,13 +50,27 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   const data: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, errorMessage(data, response.status));
+  if (!response.ok) {
+    const { message, fieldErrors } = parseError(data, response.status);
+    throw new ApiError(response.status, message, fieldErrors);
+  }
   return data as T;
 }
 
-function errorMessage(data: unknown, status: number): string {
-  const message = (data as { message?: unknown } | null)?.message;
-  if (Array.isArray(message)) return message.join(". ");
-  if (typeof message === "string") return message;
-  return `Error ${status} de la API`;
+function parseError(
+  data: unknown,
+  status: number,
+): { message: string; fieldErrors: Record<string, string> } {
+  const body = (data ?? {}) as { message?: unknown; detail?: unknown; errors?: unknown };
+  let message = `Error ${status} de la API`;
+  if (Array.isArray(body.message)) message = body.message.join(". ");
+  else if (typeof body.message === "string") message = body.message;
+  // Errores inesperados: la API incluye el detalle técnico (HU-02 #10).
+  if (typeof body.detail === "string" && body.detail) message += ` — ${body.detail}`;
+
+  const fieldErrors =
+    body.errors && typeof body.errors === "object"
+      ? (body.errors as Record<string, string>)
+      : {};
+  return { message, fieldErrors };
 }
