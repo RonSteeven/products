@@ -5,13 +5,27 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { buildTypeOrmOptions } from './database/typeorm.config.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
     Module({
-        imports: [],
+        imports: [
+            ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] }),
+            TypeOrmModule.forRootAsync({
+                inject: [ConfigService],
+                useFactory: (config) => ({
+                    ...buildTypeOrmOptions(config.get('DATABASE_URL')),
+                    autoLoadEntities: true,
+                }),
+            }),
+            CatalogModule,
+        ],
         controllers: [AppController],
         providers: [AppService],
     })
