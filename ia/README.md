@@ -53,3 +53,5 @@ Prompts escritos por mí, en el orden en que los envié, con un resumen breve de
 - **UPC como texto, no numérico:** acepté la propuesta de la IA. El PDF pide un campo numérico, pero así se perderían los ceros a la izquierda (`010433218194` y `10433218194` quedarían iguales).
 - **Header `X-Jwt-Secret`:** acepté que la API lo exija en cada petición pero solo lo acepte si coincide con su `JWT_SECRET`. Si firmara con cualquier secreto recibido, cualquiera podría fabricar un token de admin.
 - **Eliminar productos:** se implementó el `GET /products/:id/delete` del PDF, pero el Front usa `DELETE /products/:id` con el token en el body.
+
+IMPORTANTE: Al principio pude la carpeta dist por error en git así que algunos commits se contaminaron, después ya arreglé eso con el prompt 8
