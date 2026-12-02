@@ -1,4 +1,5 @@
-"use client";
+// Solo para el navegador: un import desde un Server Component falla en el build.
+import "client-only";
 
 import { useSyncExternalStore } from "react";
 
